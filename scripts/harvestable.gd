@@ -1,0 +1,133 @@
+class_name Harvestable
+extends StaticBody2D
+## Breakable world resource (tree, rock, etc.) that drops Pickup items when destroyed.
+
+signal destroyed(node: Harvestable)
+
+const PICKUP_SCENE := preload("res://scenes/pickup.tscn")
+
+@export var resource_kind: String = "tree"
+@export var max_hp: int = 4
+@export var drop_item_id: String = "wood"
+@export var drop_min: int = 2
+@export var drop_max: int = 3
+@export var hit_particle_color: Color = Color(0.6, 0.88, 0.45, 1.0)
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var hit_particles: CPUParticles2D = $HitParticles
+@onready var hp_bar_bg: ColorRect = $HpBarBg
+@onready var hp_bar_fill: ColorRect = $HpBarBg/HpBarFill
+
+var _hp: int
+var _base_sprite_pos: Vector2
+var _hit_tween: Tween
+var _is_breaking: bool = false
+
+
+func _ready() -> void:
+	_hp = max_hp
+	_base_sprite_pos = sprite.position
+	hit_particles.color = hit_particle_color
+	hp_bar_bg.visible = false
+	if resource_kind == "tree":
+		add_to_group("trees")
+	elif resource_kind == "rock":
+		add_to_group("rocks")
+
+
+func rustle_leaves(leaf_count: int = 3) -> void:
+	if _is_breaking or not is_inside_tree():
+		return
+	AudioManager.play_sfx("leaf_rustle", 0.12, -6.0)
+	var container := get_parent()
+	if container:
+		for i in range(leaf_count):
+			var leaf := FallingLeaf.new()
+			leaf.setup_drop(global_position + Vector2(randf_range(-9.0, 9.0), randf_range(-19.0, -10.0)))
+			container.call_deferred("add_child", leaf)
+	if not (_hit_tween and _hit_tween.is_running()):
+		sprite.position = _base_sprite_pos + Vector2(1, 0)
+		var tw := create_tween()
+		tw.tween_property(sprite, "position", _base_sprite_pos + Vector2(-1, 0), 0.07)
+		tw.tween_property(sprite, "position", _base_sprite_pos, 0.08)
+
+
+func take_hit(tool_item: ItemData, hit_origin: Vector2) -> void:
+	if _is_breaking:
+		return
+
+	var can_harvest := tool_item != null and tool_item.is_tool and tool_item.bonus_target == resource_kind
+	if not can_harvest:
+		AudioManager.play_sfx("clink_immune", 0.08, -4.0)
+		_play_immune_clink(hit_origin)
+		return
+
+	var dmg := maxi(1, tool_item.bonus_damage)
+	_hp = maxi(0, _hp - dmg)
+	_update_hp_bar()
+	_play_hit_feedback(hit_origin)
+
+	if _hp <= 0:
+		AudioManager.play_sfx("tree_break" if resource_kind == "tree" else "rock_break", 0.06, 0.0)
+		_break_resource()
+	else:
+		AudioManager.play_sfx("axe_wood" if resource_kind == "tree" else "pick_stone", 0.08, -1.0)
+
+
+func _play_immune_clink(hit_origin: Vector2) -> void:
+	var push_dir := (global_position - hit_origin).normalized()
+	if push_dir == Vector2.ZERO:
+		push_dir = Vector2.RIGHT
+	if _hit_tween:
+		_hit_tween.kill()
+	sprite.position = _base_sprite_pos + push_dir * 1.2
+	_hit_tween = create_tween()
+	_hit_tween.tween_property(sprite, "position", _base_sprite_pos, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func _update_hp_bar() -> void:
+	hp_bar_bg.visible = _hp < max_hp and _hp > 0
+	var ratio := float(_hp) / float(maxi(1, max_hp))
+	hp_bar_fill.size.x = floorf(12.0 * ratio)
+
+
+func _play_hit_feedback(hit_origin: Vector2) -> void:
+	hit_particles.restart()
+	hit_particles.emitting = true
+
+	var push_dir := (global_position - hit_origin).normalized()
+	if push_dir == Vector2.ZERO:
+		push_dir = Vector2.RIGHT
+
+	if _hit_tween:
+		_hit_tween.kill()
+	sprite.modulate = Color(1.6, 1.6, 1.6, 1.0)
+	sprite.position = _base_sprite_pos + push_dir * 2.5
+	sprite.scale = Vector2(1.12, 0.9)
+
+	_hit_tween = create_tween().set_parallel(true)
+	_hit_tween.tween_property(sprite, "modulate", Color.WHITE, 0.14)
+	_hit_tween.tween_property(sprite, "position", _base_sprite_pos, 0.16).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_hit_tween.tween_property(sprite, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _break_resource() -> void:
+	_is_breaking = true
+	hp_bar_bg.visible = false
+	$CollisionShape2D.set_deferred("disabled", true)
+
+	var drop_count := randi_range(drop_min, drop_max)
+	var container := get_parent()
+	for i in range(drop_count):
+		var pickup := PICKUP_SCENE.instantiate()
+		pickup.global_position = global_position + Vector2(randf_range(-4.0, 4.0), randf_range(-2.0, 2.0))
+		var angle := (TAU / float(drop_count)) * float(i) + randf_range(-0.4, 0.4)
+		pickup.setup(drop_item_id, 1, Vector2.from_angle(angle))
+		container.call_deferred("add_child", pickup)
+
+	destroyed.emit(self)
+
+	var pop := create_tween().set_parallel(true)
+	pop.tween_property(sprite, "scale", Vector2(1.2, 0.2), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	pop.tween_property(sprite, "modulate:a", 0.0, 0.16)
+	pop.finished.connect(queue_free)

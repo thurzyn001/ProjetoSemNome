@@ -1,0 +1,15 @@
+[gd_resource type="TileSet" format=3 uid="uid://drovaon47ag1n"]
+
+[ext_resource type="Texture2D" uid="uid://bt88ueiytqf86" path="res://assets/sprites/terrain_tiles.png" id="1_82eod"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5tqsv"]
+texture = ExtResource("1_82eod")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+
+[resource]
+physics_layer_0/collision_layer = 1
+physics_layer_0/collision_mask = 0
+sources/0 = SubResource("TileSetAtlasSource_5tqsv")

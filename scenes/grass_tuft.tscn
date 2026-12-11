@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/grass_tuft.gd" id="1_tuft"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_tuft"]
+radius = 8.0
+
+[node name="GrassTuft" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_tuft")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -4)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -1)
+shape = SubResource("CircleShape2D_tuft")
