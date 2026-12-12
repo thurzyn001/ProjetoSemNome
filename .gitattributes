@@ -1,2 +1,19 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Keep line endings stable: the Godot editor rewrites .import and
+# scene files on Windows, and without this every build/open turned
+# into ~86 phantom modifications (LF <-> CRLF) in git status.
+* text=auto eol=lf
+
+# Windows scripts are the exception, they expect CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets, never normalize.
+*.png binary
+*.jpg binary
+*.ico binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
