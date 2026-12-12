@@ -1,0 +1,94 @@
+# ProjetoSemNome
+
+Protótipo de jogo 2D aconchegante em pixel art, feito em **Godot 4.8**, com exploração, coleta de recursos, inventário, ferramentas, animais, música ambiente e uma lore sombria escondida além de um muro de pedra.
+
+> O jogo e o personagem ainda não têm nome oficial. `ProjetoSemNome` é o nome atual do projeto e do repositório.
+
+## Sobre o jogo
+
+Você controla um pequeno personagem de cabelo azul em uma clareira cercada por pinheiros. Durante o dia, o clima é calmo: dá para cortar árvores, quebrar pedras, coletar madeira e pedra, ouvir música, observar bichinhos e descansar. Mas as placas perto do muro contam outra história: olhos amarelos vigiam no escuro, e ninguém deveria entrar na floresta sem levar uma luz.
+
+## O que já existe
+
+- Movimentação top-down com corrida, agachamento, pulo, sentar e dormir
+- Stamina consumida por ações e corrida
+- Ferramentas iniciais: espada, picareta e machado de pedra
+- Árvores e pedras coletáveis, com respawn automático
+- Inventário com hotbar de 6 slots e mochila, totalizando 18 slots
+- Itens coletáveis no chão e empilhamento de recursos
+- Mundo povoado por pássaros, esquilos, guaxinins, borboletas, joaninhas e minhocas
+- Floresta profunda, muro de pedra, lanternas e placas de lore
+- Player de música com 10 faixas, modos de reprodução e painel de sons
+- Sons ambientes e efeitos sonoros
+- Menu principal, pausa, controles e configurações de música/sons
+- Exportação para Windows
+
+## Controles
+
+| Tecla | Ação |
+| --- | --- |
+| WASD ou setas | Mover |
+| Ctrl (segurar) | Correr, gastando stamina |
+| Espaço | Pular ou subir em pedras |
+| C ou Shift | Agachar |
+| X | Sentar e recuperar stamina |
+| Clique esquerdo ou F | Usar ferramenta ou interagir |
+| 1–6 ou scroll | Trocar slot da hotbar |
+| Ctrl + scroll | Zoom da câmera |
+| E ou Tab | Abrir ou fechar o inventário |
+| Arrastar ou clicar | Mover itens no inventário |
+| N ou F8 | Menu rápido de música |
+| Esc | Pausar ou voltar |
+
+## Como rodar
+
+### Requisitos
+
+- Godot **4.8** (o projeto usa GL Compatibility)
+- Git, para clonar o repositório
+
+### Passo a passo
+
+```bash
+git clone https://github.com/thurzyn001/ProjetoSemNome.git
+cd ProjetoSemNome
+```
+
+Depois, abra a pasta no Godot 4.8 e pressione **F5**, ou rode pela linha de comando:
+
+```bash
+godot --path .
+```
+
+A cena inicial é `scenes/main_menu.tscn`.
+
+## Build para Windows
+
+No Windows, o script `build.ps1` procura o Godot 4.8, baixa os templates de exportação se necessário, exporta o jogo e cria um atalho na Área de Trabalho:
+
+```powershell
+.\build.ps1
+```
+
+O executável é gerado em `builds/ProjetoSemNome.exe`. A pasta `builds/` não é versionada.
+
+## Estrutura do projeto
+
+```text
+assets/      Sprites, fontes e áudio
+resources/   TileSet do mundo e frames do jogador
+scenes/      Cenas do menu, mundo, jogador e objetos
+scripts/     Lógica do jogo em GDScript
+project.godot
+build.ps1    Build para Windows
+```
+
+Para entender como os sistemas se conectam, veja [ARCHITECTURE.md](ARCHITECTURE.md). Para contribuir com ajuda de agentes de IA, veja [AGENTS.md](AGENTS.md). As tarefas e ideias atuais ficam em [TODO.md](TODO.md).
+
+## Estado do projeto
+
+Este é um protótipo em desenvolvimento ativo. Ainda há bugs, animações e sprites para melhorar, além de features e lore para expandir. Não há sistema de save do progresso do jogo por enquanto; apenas as configurações de áudio são persistidas.
+
+## Créditos
+
+Projeto de Arthur, feito como experimento de desenvolvimento de jogos com Godot.

@@ -1,0 +1,76 @@
+# AGENTS.md
+
+Instruções para agentes de IA e colaboradores que forem mexer neste projeto.
+
+## Antes de começar
+
+1. Leia [README.md](README.md), [ARCHITECTURE.md](ARCHITECTURE.md) e [TODO.md](TODO.md).
+2. Rode `git status` e não sobrescreva mudanças locais que você não fez.
+3. Entenda o sistema afetado antes de editar. Este projeto nasceu de vibecoding/spec-driven development, então parte do objetivo é tornar o código compreensível, não só fazer funcionar.
+4. Prefira mudanças pequenas, revisáveis e com um objetivo claro por commit.
+
+## Visão rápida
+
+- Engine: **Godot 4.8**, GL Compatibility, GDScript
+- Cena inicial: `scenes/main_menu.tscn`
+- Cena principal do jogo: `scenes/main.tscn`
+- Autoloads: `Inventory` (`scripts/inventory_manager.gd`) e `AudioManager` (`scripts/audio_manager.gd`)
+- Viewport base: 480×270, com stretch `canvas_items`
+- Build Windows: `build.ps1` e preset em `export_presets.cfg`
+
+## Regras importantes do Godot neste repo
+
+- **Não mova ou renomeie arquivos casualmente.** Cenas, scripts e recursos se referenciam por caminhos `res://` e UIDs. Se precisar reorganizar pastas, faça pelo editor do Godot ou atualize todas as referências e teste a abertura do projeto.
+- Mantenha os arquivos `.import` e `.gd.uid` versionados junto dos assets e scripts correspondentes.
+- Não versione `.godot/`, `builds/` nem `export/`; eles já estão no `.gitignore`.
+- Ao adicionar um script novo, deixe o Godot gerar o `.uid` correspondente.
+- Ao adicionar asset externo, registre a origem e a licença. Não presuma que um sprite, fonte ou som pode ser redistribuído.
+- Áudio em WAV pesa bastante neste projeto. Para músicas novas, prefira OGG Vorbis, salvo motivo específico.
+
+## Estilo de código
+
+- Use tabs para indentação, como o restante do GDScript do projeto.
+- Prefira tipagem estática quando ela deixar a intenção clara, sem transformar uma correção pequena em refatoração gigante.
+- Use `class_name` apenas quando a classe for reutilizada ou instanciada por outros scripts, seguindo o padrão atual dos critters e componentes de UI.
+- Prefira sinais para comunicação entre sistemas em vez de acoplamento direto novo. Os autoloads já expõem sinais de inventário e áudio.
+- Evite `print()` de depuração no código final. Se precisar registrar algo, use `push_warning()` ou `push_error()` com contexto útil.
+- Não esconda erro com retorno silencioso quando o jogador ou o desenvolvedor precisa saber que algo falhou.
+- Comentários devem explicar o porquê de regras e decisões, não repetir o que o código já diz.
+
+## Pontos quentes conhecidos
+
+- `scripts/player.gd` é o maior script do projeto e concentra movimento, pulo, stamina, ferramentas, animações, estados especiais e câmera. Não adicione responsabilidades novas nele sem considerar extrair um componente.
+- `scripts/audio_manager.gd`, `scripts/inventory_ui.gd`, `scripts/deep_forest_border.gd` e `scripts/settings_panels.gd` também são grandes. Leia o arquivo inteiro antes de alterar comportamento.
+- Boa parte da UI é construída por código, principalmente em `settings_panels.gd`, `inventory_ui.gd`, `main_menu.gd` e `dev_music_panel.gd`. Confira os painéis no jogo depois de mexer neles.
+- Não há suíte de testes automatizados ainda. Validação manual no editor é obrigatória para gameplay, UI e animações.
+
+## Como validar uma mudança
+
+1. Abra o projeto no Godot 4.8 e confirme que não há erro de importação ou de script.
+2. Rode o jogo a partir do menu principal.
+3. Teste o fluxo alterado e os fluxos vizinhos. Exemplos:
+   - Ferramenta: equipar, usar na árvore/pedra, coletar drop e conferir o inventário.
+   - Áudio: trocar faixa, pausar, mudar volume, fechar e reabrir o jogo para conferir a persistência.
+   - UI: abrir e fechar inventário, pausa, música/sons e controles com teclado e mouse.
+   - Animação: testar em todas as direções e estados afetados, não só parado.
+4. Se tiver o executável do Godot no PATH, uma checagem rápida é:
+
+```bash
+godot --headless --path . --quit
+```
+
+Isso ajuda a pegar erro de carregamento, mas não substitui jogar.
+
+## Documentação
+
+- Mudou controle, feature visível ou forma de rodar/buildar? Atualize o `README.md`.
+- Mudou responsabilidade de um sistema, fluxo entre cenas ou autoload? Atualize o `ARCHITECTURE.md`.
+- Criou uma regra nova para quem desenvolve? Registre aqui no `AGENTS.md`.
+- Não documente como pronto algo que ainda é ideia. Separe claramente o que existe do que é roadmap.
+
+## Git
+
+- Commits pequenos e descritivos, um assunto por commit.
+- Não misture reorganização de pastas com mudança de gameplay no mesmo commit.
+- Não faça commit de build exportada, cache do Godot ou arquivo temporário.
+- Antes de propor merge ou push, mostre o resumo do diff e o que foi testado.
