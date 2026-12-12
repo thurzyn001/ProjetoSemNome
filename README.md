@@ -92,3 +92,10 @@ Este é um protótipo em desenvolvimento ativo. Ainda há bugs, animações e sp
 ## Créditos
 
 Projeto de Arthur, feito como experimento de desenvolvimento de jogos com Godot.
+
+Este projeto é desenvolvido com ajuda de IAs, e toda IA que contribui é creditada aqui e nos commits que ela ajuda a fazer:
+
+- **Gemini** (Google) — vibecoding do protótipo inicial: gameplay, sistemas, arte, áudio e lore.
+- **Nico / Muse** (Meta) — auditoria do repositório e documentação (`README.md`, `AGENTS.md`, `ARCHITECTURE.md` e `TODO.md`).
+
+Quando uma nova IA passar a contribuir, ela entra nesta lista e passa a ser creditada nos commits com um trailer `Co-authored-by:`, como descrito no [AGENTS.md](AGENTS.md).
