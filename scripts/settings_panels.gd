@@ -116,7 +116,7 @@ static func _add_channel_control(parent: VBoxContainer, channel_id: String, prev
 	slider.min_value = 0.0
 	slider.max_value = 1.0
 	slider.step = 0.05
-	slider.value = AudioManager.get_channel_volume(channel_id)
+	slider.value = AudioManager.get_channel_display_volume(channel_id)
 	slider.value_changed.connect(func(v: float) -> void:
 		AudioManager.set_channel_volume(channel_id, v)
 	)
@@ -128,7 +128,9 @@ static func _add_channel_control(parent: VBoxContainer, channel_id: String, prev
 
 	var display_name := AudioManager.get_channel_label(channel_id)
 	return func() -> void:
-		var vol := AudioManager.get_channel_volume(channel_id)
+		# Muted channels show 0% on the bar/label; the stored volume
+		# is kept in AudioManager and comes back on unmute.
+		var vol := AudioManager.get_channel_display_volume(channel_id)
 		var muted := AudioManager.is_channel_muted(channel_id)
 		lbl.text = "%s: %d%%" % [display_name, int(round(vol * 100.0))]
 		icon_rect.texture = get_speaker_icon(vol, muted)

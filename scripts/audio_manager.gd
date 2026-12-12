@@ -14,12 +14,12 @@ const AMBIENT_WIND_PATH := "res://assets/audio/ambient/wind_grass.wav"
 const CHANNEL_ORDER := ["music", "sfx", "birds", "wind", "grass", "leaves"]
 
 const CHANNELS := {
-	"music": {"bus": "Music", "label": "Musica", "default_vol": 0.55},
-	"sfx": {"bus": "SFX", "label": "Efeitos", "default_vol": 0.80},
-	"birds": {"bus": "Birds", "label": "Passaros", "default_vol": 0.75},
-	"wind": {"bus": "Wind", "label": "Vento", "default_vol": 0.70},
-	"grass": {"bus": "Grass", "label": "Grama", "default_vol": 0.75},
-	"leaves": {"bus": "Leaves", "label": "Folhas", "default_vol": 0.75},
+	"music": {"bus": "Music", "send": "Master", "label": "Musica", "default_vol": 0.55},
+	"sfx": {"bus": "SFX", "send": "Master", "label": "Efeitos (geral)", "default_vol": 0.80},
+	"birds": {"bus": "Birds", "send": "SFX", "label": "Passaros", "default_vol": 0.75},
+	"wind": {"bus": "Wind", "send": "SFX", "label": "Vento", "default_vol": 0.70},
+	"grass": {"bus": "Grass", "send": "SFX", "label": "Grama", "default_vol": 0.75},
+	"leaves": {"bus": "Leaves", "send": "SFX", "label": "Folhas", "default_vol": 0.75},
 }
 
 const SFX_DEFS := {
@@ -141,6 +141,7 @@ func _init_channels() -> void:
 	for ch_id in CHANNELS:
 		_channel_state[ch_id] = {
 			"volume": float(CHANNELS[ch_id]["default_vol"]),
+			"prev_volume": float(CHANNELS[ch_id]["default_vol"]),
 			"muted": false,
 		}
 
@@ -148,11 +149,15 @@ func _init_channels() -> void:
 func _ensure_buses() -> void:
 	for ch_id in CHANNEL_ORDER:
 		var bus_name: String = CHANNELS[ch_id]["bus"]
+		var send_name: String = CHANNELS[ch_id].get("send", "Master")
 		if AudioServer.get_bus_index(bus_name) == -1:
 			var idx := AudioServer.bus_count
 			AudioServer.add_bus(idx)
 			AudioServer.set_bus_name(idx, bus_name)
-			AudioServer.set_bus_send(idx, &"Master")
+		# Nature buses (birds/wind/grass/leaves) feed into SFX, so the
+		# "Efeitos (geral)" slider controls every effect at once while
+		# each nature slider stays as a relative trim.
+		AudioServer.set_bus_send(AudioServer.get_bus_index(bus_name), StringName(send_name))
 
 
 func _load_streams() -> void:
@@ -256,6 +261,12 @@ func get_channel_volume(channel_id: String) -> float:
 	return float(_channel_state.get(channel_id, {}).get("volume", 1.0))
 
 
+## Volume as shown in the UI: 0 while muted, even though the stored
+## volume is kept so unmuting restores the previous level.
+func get_channel_display_volume(channel_id: String) -> float:
+	return 0.0 if is_channel_muted(channel_id) else get_channel_volume(channel_id)
+
+
 func is_channel_muted(channel_id: String) -> bool:
 	return bool(_channel_state.get(channel_id, {}).get("muted", false))
 
@@ -264,6 +275,10 @@ func set_channel_volume(channel_id: String, vol: float) -> void:
 	if not _channel_state.has(channel_id):
 		return
 	_channel_state[channel_id]["volume"] = clampf(vol, 0.0, 1.0)
+	if vol > 0.001:
+		_channel_state[channel_id]["prev_volume"] = clampf(vol, 0.0, 1.0)
+		# Dragging the slider up from the muted 0% position unmutes.
+		_channel_state[channel_id]["muted"] = false
 	_apply_channel_bus(channel_id)
 	_save_settings()
 	settings_changed.emit()
@@ -272,6 +287,14 @@ func set_channel_volume(channel_id: String, vol: float) -> void:
 func set_channel_muted(channel_id: String, muted: bool) -> void:
 	if not _channel_state.has(channel_id):
 		return
+	if muted:
+		var current := get_channel_volume(channel_id)
+		if current > 0.001:
+			_channel_state[channel_id]["prev_volume"] = current
+	elif get_channel_volume(channel_id) <= 0.001:
+		# Unmuting from a slider left at 0 restores the last audible level.
+		var prev := float(_channel_state[channel_id].get("prev_volume", 0.0))
+		_channel_state[channel_id]["volume"] = prev if prev > 0.001 else float(CHANNELS[channel_id]["default_vol"])
 	_channel_state[channel_id]["muted"] = muted
 	_apply_channel_bus(channel_id)
 	_save_settings()
@@ -448,6 +471,7 @@ func _save_settings() -> void:
 	for ch_id in CHANNEL_ORDER:
 		cfg.set_value("audio", ch_id + "_volume", get_channel_volume(ch_id))
 		cfg.set_value("audio", ch_id + "_muted", is_channel_muted(ch_id))
+		cfg.set_value("audio", ch_id + "_prev_volume", float(_channel_state[ch_id].get("prev_volume", get_channel_volume(ch_id))))
 	cfg.set_value("audio", "music_mode", int(music_mode))
 	cfg.save(SETTINGS_PATH)
 
@@ -460,5 +484,6 @@ func _load_settings() -> void:
 		var def_vol := float(CHANNELS[ch_id]["default_vol"])
 		_channel_state[ch_id]["volume"] = clampf(float(cfg.get_value("audio", ch_id + "_volume", def_vol)), 0.0, 1.0)
 		_channel_state[ch_id]["muted"] = bool(cfg.get_value("audio", ch_id + "_muted", false))
+		_channel_state[ch_id]["prev_volume"] = clampf(float(cfg.get_value("audio", ch_id + "_prev_volume", _channel_state[ch_id]["volume"])), 0.0, 1.0)
 	var saved_mode := int(cfg.get_value("audio", "music_mode", int(MusicMode.ORDER)))
 	music_mode = clampi(saved_mode, 0, 2) as MusicMode
