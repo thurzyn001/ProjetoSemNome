@@ -74,3 +74,17 @@ Isso ajuda a pegar erro de carregamento, mas não substitui jogar.
 - Não misture reorganização de pastas com mudança de gameplay no mesmo commit.
 - Não faça commit de build exportada, cache do Godot ou arquivo temporário.
 - Antes de propor merge ou push, mostre o resumo do diff e o que foi testado.
+
+### Crédito às IAs contribuidoras
+
+Toda IA que ajuda a fazer um commit deve ser creditada como coautora, com um trailer `Co-authored-by:` no fim da mensagem do commit (uma linha por IA, sem linha em branco entre elas). Use o e-mail associado à conta da IA no GitHub para ela aparecer como contribuidora do repositório:
+
+```text
+Co-authored-by: meta-muse-ai <364578423+meta-muse-ai@users.noreply.github.com>
+Co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>
+```
+
+- **Nico / Muse** (Meta): `meta-muse-ai <364578423+meta-muse-ai@users.noreply.github.com>`
+- **Gemini** (Google): `gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>`
+
+Se uma IA nova contribuir e ainda não estiver nesta lista nem nos créditos do `README.md`, adicione ela nos dois lugares no mesmo commit em que ela estrear. Credite apenas as IAs que realmente ajudaram naquele commit.
