@@ -294,11 +294,11 @@ func _create_slot_button(slot_index: int, is_hotbar: bool) -> InventorySlotButto
 	var icon := TextureRect.new()
 	icon.name = "Icon"
 	icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	icon.custom_minimum_size = Vector2(16, 16)
-	icon.offset_left = -8
-	icon.offset_top = -8
-	icon.offset_right = 8
-	icon.offset_bottom = 8
+	icon.custom_minimum_size = Vector2(20, 20)
+	icon.offset_left = -10
+	icon.offset_top = -10
+	icon.offset_right = 10
+	icon.offset_bottom = 10
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
