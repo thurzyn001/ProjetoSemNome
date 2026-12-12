@@ -54,7 +54,9 @@ git clone https://github.com/thurzyn001/ProjetoSemNome.git
 cd ProjetoSemNome
 ```
 
-Depois, abra a pasta no Godot 4.8 e pressione **F5**, ou rode pela linha de comando:
+No Windows, é só dar dois cliques em **`abrir-godot.bat`** na raiz do projeto: ele encontra o Godot 4.8 instalado via winget e abre o editor já com o projeto. Depois pressione **F5** para jogar.
+
+Alternativamente, abra a pasta no Godot 4.8 manualmente, ou rode pela linha de comando:
 
 ```bash
 godot --path .
@@ -81,6 +83,7 @@ scenes/      Cenas do menu, mundo, jogador e objetos
 scripts/     Lógica do jogo em GDScript
 project.godot
 build.ps1    Build para Windows
+abrir-godot.bat  Abre o editor do Godot com dois cliques (Windows)
 ```
 
 Para entender como os sistemas se conectam, veja [ARCHITECTURE.md](ARCHITECTURE.md). Para contribuir com ajuda de agentes de IA, veja [AGENTS.md](AGENTS.md). As tarefas e ideias atuais ficam em [TODO.md](TODO.md).
